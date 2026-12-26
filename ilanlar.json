@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "baslik": "Yenişehir'de Cadde Üzeri 3+1 Geniş Daire",
+    "tur": "satilik",
+    "kategori": "daire",
+    "konum": "Diyarbakır / Yenişehir",
+    "metrekare": "165 m²",
+    "fiyat": "3.450.000 TL",
+    "resim": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
+    "link": "https://share.google/cLJfD3EWWRgo9TExV"
+  },
+  {
+    "id": 2,
+    "baslik": "Ana Arter Üzeri Köşe Başı Kiralık Dükkan",
+    "tur": "kiralik",
+    "kategori": "dukkan",
+    "konum": "Diyarbakır / Kayapınar",
+    "metrekare": "120 m²",
+    "fiyat": "28.000 TL / Ay",
+    "resim": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+    "link": "https://share.google/cLJfD3EWWRgo9TExV"
+  },
+  {
+    "id": 3,
+    "baslik": "Site İçi Havuzlu Lüks 4+1 Sıfır Daire",
+    "tur": "satilik",
+    "kategori": "daire",
+    "konum": "Diyarbakır / Kayapınar",
+    "metrekare": "210 m²",
+    "fiyat": "5.200.000 TL",
+    "resim": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+    "link": "https://share.google/cLJfD3EWWRgo9TExV"
+  }
+]

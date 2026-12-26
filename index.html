@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emlak Ofisi | Güncel İlanlar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f8;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #fff;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+        header p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        .container {
+            max-width: 1150px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: #e2e8f0;
+            color: #334155;
+            transition: all 0.2s ease;
+        }
+        .btn.active, .btn:hover {
+            background: #1e3a8a;
+            color: #fff;
+        }
+        .search-box {
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            width: 240px;
+            max-width: 100%;
+            outline: none;
+        }
+        .search-box:focus {
+            border-color: #1e3a8a;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+        .card-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            width: fit-content;
+            text-transform: uppercase;
+        }
+        .badge.satilik { background: #dcfce7; color: #166534; }
+        .badge.kiralik { background: #dbeafe; color: #1e40af; }
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #0f172a;
+        }
+        .card-meta {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .card-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-top: auto;
+            margin-bottom: 12px;
+        }
+        .card-link {
+            display: block;
+            text-align: center;
+            background: #f59e0b;
+            color: #0f172a;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+        .card-link:hover {
+            background: #d97706;
+            color: #fff;
+        }
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 40px;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Emlak Ofisi</h1>
+    <p>Güncel Satılık & Kiralık Daire, Dükkan ve Arsa İlanlarımız</p>
+</header>
+
+<div class="container">
+    <div class="controls">
+        <div class="filters">
+            <button class="btn active" data-filter="hepsi">Tümü</button>
+            <button class="btn" data-filter="satilik">Satılık</button>
+            <button class="btn" data-filter="kiralik">Kiralık</button>
+            <button class="btn" data-filter="dukkan">Dükkan / İşyeri</button>
+        </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="İlan veya konum ara...">
+    </div>
+
+    <div id="listingGrid" class="grid"></div>
+</div>
+
+<footer>
+    <p>İlanlar otomatik olarak güncellenmektedir. Detaylar ve iletişim için ilan kartlarına tıklayabilirsiniz.</p>
+</footer>
+
+<script>
+    // ÖRNEK VERİ: İleride bot / scraper bu listeyi "ilanlar.json" dosyasından otomatik çekecek.
+    // Şimdilik sayfanın çalışıp görünmesi için örnek ilanlar eklendi.
+    const ornekIlanlar = [
+        {
+            id: 1,
+            baslik: "Yenişehir'de Cadde Üzeri 3+1 Geniş Daire",
+            tur: "satilik",
+            kategori: "daire",
+            konum: "Diyarbakır / Yenişehir",
+            metrekare: "165 m²",
+            fiyat: "3.450.000 TL",
+            resim: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
+            link: "https://share.google/cLJfD3EWWRgo9TExV"
+        },
+        {
+            id: 2,
+            baslik: "Ana Arter Üzeri Köşe Başı Kiralık Dükkan",
+            tur: "kiralik",
+            kategori: "dukkan",
+            konum: "Diyarbakır / Kayapınar",
+            metrekare: "120 m²",
+            fiyat: "28.000 TL / Ay",
+            resim: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
+            link: "https://share.google/cLJfD3EWWRgo9TExV"
+        },
+        {
+            id: 3,
+            baslik: "Site İçi Havuzlu Lüks 4+1 Sıfır Daire",
+            tur: "satilik",
+            kategori: "daire",
+            konum: "Diyarbakır / Kayapınar",
+            metrekare: "210 m²",
+            fiyat: "5.200.000 TL",
+            resim: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+            link: "https://share.google/cLJfD3EWWRgo9TExV"
+        }
+    ];
+
+    let aktifIlanlar = [...ornekIlanlar];
+    let aktifFiltre = "hepsi";
+
+    const grid = document.getElementById("listingGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterButtons = document.querySelectorAll(".btn[data-filter]");
+
+    function renderIlanlar() {
+        const arama = searchInput.value.toLowerCase().trim();
+
+        const filtrelenmis = aktifIlanlar.filter(ilan => {
+            const filtreUygun =
+                aktifFiltre === "hepsi" ||
+                ilan.tur === aktifFiltre ||
+                ilan.kategori === aktifFiltre;
+
+            const aramaUygun =
+                !arama ||
+                ilan.baslik.toLowerCase().includes(arama) ||
+                ilan.konum.toLowerCase().includes(arama);
+
+            return filtreUygun && aramaUygun;
+        });
+
+        if (filtrelenmis.length === 0) {
+            grid.innerHTML = `<div class="empty">Aradığınız kriterlere uygun ilan bulunamadı.</div>`;
+            return;
+        }
+
+        grid.innerHTML = filtrelenmis.map(ilan => `
+            <article class="card">
+                <img src="${ilan.resim}" alt="${ilan.baslik}" loading="lazy">
+                <div class="card-body">
+                    <span class="badge ${ilan.tur}">${ilan.tur === "satilik" ? "Satılık" : "Kiralık"}</span>
+                    <h2 class="card-title">${ilan.baslik}</h2>
+                    <div class="card-meta">${ilan.konum} • ${ilan.metrekare}</div>
+                    <div class="card-price">${ilan.fiyat}</div>
+                    <a class="card-link" href="${ilan.link}" target="_blank" rel="noopener noreferrer">
+                        Sahibinden'de Gör
+                    </a>
+                </div>
+            </article>
+        `).join("");
+    }
+
+    // İleride aynı klasöre "ilanlar.json" koyduğunda site otomatik oradan okur
+    fetch("ilanlar.json")
+        .then(res => {
+            if (!res.ok) throw new Error("JSON bulunamadı");
+            return res.json();
+        })
+        .then(data => {
+            if (Array.isArray(data) && data.length > 0) {
+                aktifIlanlar = data;
+                renderIlanlar();
+            }
+        })
+        .catch(() => {
+            // ilanlar.json yoksa örnek ilanlarla devam eder
+            renderIlanlar();
+        });
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            filterButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            aktifFiltre = btn.dataset.filter;
+            renderIlanlar();
+        });
+    });
+
+    searchInput.addEventListener("input", renderIlanlar);
+
+    renderIlanlar();
+</script>
+</body>
+</html>

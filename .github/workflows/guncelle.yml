@@ -1,0 +1,30 @@
+name: Ilanlari Guncelle
+
+on:
+  schedule:
+    - cron: "0 8,20 * * *"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Klonla
+        uses: actions/checkout@v3
+
+      - name: Python Kur
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.9"
+
+      - name: Scraper Scriptini Calistir
+        run: python scraper.py
+
+      - name: Degisiklikleri Yukle
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ilanlar.json
+          git commit -m "Ilanlar otomatik guncellendi" || exit 0
+          git push
+          
